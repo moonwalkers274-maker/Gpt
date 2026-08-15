@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cash Rewards — Flow Prototype</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;background:#090b25;overflow:hidden;font-family:Arial,Helvetica,sans-serif}
+  #app{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  .phone{position:relative;height:100%;max-width:520px;aspect-ratio:9/19.2;background:#111331;overflow:hidden}
+  .screen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+  .hotspot{position:absolute;border:0;background:transparent;cursor:pointer}
+  .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+        background:rgba(0,0,0,.62);color:#fff;padding:8px 12px;border-radius:999px;
+        font-size:12px;pointer-events:none;opacity:.9}
+  .counter{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);color:#fff;
+           padding:6px 9px;border-radius:999px;font-size:11px;z-index:10}
+  .back{position:absolute;top:10px;right:10px;z-index:10;border:0;border-radius:999px;
+        background:rgba(0,0,0,.55);color:#fff;padding:7px 10px;cursor:pointer}
+  @media (min-width:700px){
+    .phone{height:96vh;border-radius:24px;box-shadow:0 20px 70px rgba(0,0,0,.45)}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="phone" id="phone"></div>
+</div>
+
+<script>
+const steps = [
+  {img:"assets/step-1.jpg", hint:"Tap Accept Invite", zones:[{x:.24,y:.40,w:.52,h:.12,next:1}]},
+  {img:"assets/step-2.jpg", hint:"Tap a reward to claim it", zones:[
+      {x:.03,y:.14,w:.46,h:.25,next:3},
+      {x:.51,y:.14,w:.46,h:.25,next:3},
+      {x:.03,y:.40,w:.46,h:.25,next:3},
+      {x:.51,y:.40,w:.46,h:.25,next:3},
+      {x:.03,y:.66,w:.46,h:.25,next:3},
+      {x:.51,y:.66,w:.46,h:.25,next:3}
+  ]},
+  {img:"assets/step-3.jpg", hint:"Scroll/continue to see the remaining rewards", zones:[
+      {x:.03,y:.16,w:.46,h:.30,next:3},
+      {x:.51,y:.16,w:.46,h:.30,next:3},
+      {x:.03,y:.45,w:.46,h:.30,next:3},
+      {x:.51,y:.45,w:.46,h:.30,next:3}
+  ]},
+  {img:"assets/step-4.jpg", hint:"Tap Accept & Continue", zones:[{x:.03,y:.87,w:.94,h:.10,next:4}]},
+  {img:"assets/step-5.jpg", hint:"Wait for redemption to finish", zones:[{x:.0,y:.0,w:1,h:1,next:5}]},
+  {img:"assets/step-6.jpg", hint:"Purchase successful", zones:[{x:.0,y:.0,w:1,h:1,next:0}]}
+];
+
+let current = 0;
+const phone = document.getElementById("phone");
+
+function render(){
+  phone.innerHTML = "";
+  const s = steps[current];
+  const img = document.createElement("img");
+  img.className = "screen";
+  img.src = s.img;
+  img.alt = "Cash Rewards step " + (current+1);
+  phone.appendChild(img);
+
+  const counter = document.createElement("div");
+  counter.className = "counter";
+  counter.textContent = `Step ${current+1} / ${steps.length}`;
+  phone.appendChild(counter);
+
+  if(current > 0){
+    const back = document.createElement("button");
+    back.className = "back";
+    back.textContent = "Back";
+    back.onclick = () => { current--; render(); };
+    phone.appendChild(back);
+  }
+
+  s.zones.forEach(z => {
+    const b = document.createElement("button");
+    b.className = "hotspot";
+    b.style.left = (z.x*100)+"%";
+    b.style.top = (z.y*100)+"%";
+    b.style.width = (z.w*100)+"%";
+    b.style.height = (z.h*100)+"%";
+    b.setAttribute("aria-label","Continue");
+    b.onclick = () => {
+      current = z.next;
+      render();
+    };
+    phone.appendChild(b);
+  });
+
+  const hint = document.createElement("div");
+  hint.className = "hint";
+  hint.textContent = s.hint;
+  phone.appendChild(hint);
+}
+render();
+</script>
+</body>
+</html>
