@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Cash Rewards",
+    "slug": "cash-rewards",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#101332"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.example.cashrewards"
+    },
+    "android": {
+      "package": "com.example.cashrewards"
+    }
+  }
+}
